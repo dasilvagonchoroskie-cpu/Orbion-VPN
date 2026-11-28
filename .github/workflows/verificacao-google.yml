@@ -1,0 +1,57 @@
+# APK vazio, só para provar ao Google que o pacote é nosso.
+# NÃO é o app e não deve ser instalado. Não mexe na versão publicada.
+name: APK de verificação do pacote
+
+on:
+  push:
+    branches: [verificacao-google]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Montar, assinar e conferir
+        env:
+          CHAVE: ${{ secrets.ORBION_KEYSTORE_BASE64 }}
+          SENHA: ${{ secrets.ORBION_KEYSTORE_SENHA }}
+          CODIGO: DVLUL7FBZHZJMAAAAAAAAAAAAA
+          ESPERADA: 173bb0bab88850475b71d0b8d3745233689acddd5598af3338219f24744cd663
+        run: |
+          set -euo pipefail
+          if [ -z "$CHAVE" ] || [ -z "$SENHA" ]; then echo "::error::sem a chave de assinatura"; exit 1; fi
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          JAR=$(ls "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -1)
+          mkdir -p obra/assets saida
+          printf '%s' "$CODIGO" > obra/assets/adi-registration.properties
+          cat > obra/AndroidManifest.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.orbion.vpn">
+              <application android:label="Orbion verificacao" android:hasCode="false" />
+          </manifest>
+          XML
+          # versionCode 1: o Android recusa instalar por cima do Orbion de verdade.
+          "$BT/aapt2" link -I "$JAR" --manifest obra/AndroidManifest.xml -A obra/assets \
+            --min-sdk-version 26 --target-sdk-version 35 --version-code 1 --version-name 1.0 \
+            -o obra/sem-assinatura.apk
+          "$BT/zipalign" -f -p 4 obra/sem-assinatura.apk obra/alinhado.apk
+          trap 'rm -f "$RUNNER_TEMP/chave.jks"' EXIT
+          echo "$CHAVE" | base64 -d > "$RUNNER_TEMP/chave.jks"
+          APK=saida/Orbion-verificacao-Google.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/chave.jks" --ks-key-alias orbion \
+            --ks-pass env:SENHA --key-pass env:SENHA --out "$APK" obra/alinhado.apk
+          "$BT/apksigner" verify "$APK"
+          dig=$("$BT/apksigner" verify --print-certs "$APK" | grep -i "SHA-256 digest" | head -1 | grep -oiE "[0-9a-f]{64}" | tr 'A-F' 'a-f')
+          [ "$dig" = "$ESPERADA" ] || { echo "::error::assinatura diferente da chave do Orbion"; exit 1; }
+          [ "$(unzip -p "$APK" assets/adi-registration.properties)" = "$CODIGO" ] || { echo "::error::código ausente no APK"; exit 1; }
+
+      - name: Publicar separado (não é a versão do app)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create verificacao-google saida/Orbion-verificacao-Google.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Verificação do Google (NÃO instalar)" \
+            --notes "APK vazio, usado só no cadastro do pacote. Não é o Orbion. Não instale."
