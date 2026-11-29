@@ -75,7 +75,7 @@ class MainActivity : FlutterActivity() {
 
         /** Pedidos respondidos pelo motor (processo da VPN). */
         private val DO_MOTOR = setOf(
-            "status", "desligar", "novaIdentidade", "limparAvisos", "lerConfig", "salvarConfig",
+            "status", "desligar", "licenca", "novaIdentidade", "limparAvisos", "lerConfig", "salvarConfig",
             "confirmar", "desfazerConfirmacoes", "registros", "logTecnico", "diagnostico",
             "avisosRapidos", "infoMotor", "listarApps", "rotas", "rotaDeApp", "rotaDeDominio", "eventos",
         )
