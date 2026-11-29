@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera as páginas públicas da Política de Privacidade e dos Termos de Uso.
 
-A Play Store exige um endereço público da política de privacidade. O texto
+O site publica a política de privacidade e os termos. O texto
 vem dos mesmos arquivos que o app mostra (assets/legal/*.md), no mesmo
 formato simples: "# título", "## seção", "### subseção", "- item" e
 parágrafos separados por linha em branco. Assim o app e o site dizem sempre
@@ -133,13 +133,15 @@ def pagina(titulo: str, corpo: str, descricao: str) -> str:
 INICIO = """<h1>Orbion VPN</h1>
 <p class="chamada">Privacidade pela rede Tor, com rota inteligente para o que recusa o Tor.</p>
 <ul class="pontos">
-<li><strong>Não coletamos seus dados.</strong> Sem cadastro, sem anúncios e sem rastreadores. Não temos servidores que recebam o seu tráfego.</li>
-<li><strong>Tudo fica no seu aparelho.</strong> Configurações e registros ficam só no celular, e você apaga quando quiser.</li>
+<li><strong>Sua navegação é só sua.</strong> Sem anúncios e sem rastreadores. Seu tráfego não passa por servidores nossos. Guardamos só o necessário para a licença.</li>
+<li><strong>Seus registros ficam no aparelho.</strong> Configurações e registros de funcionamento ficam no celular, e você apaga quando quiser.</li>
 <li><strong>Rota inteligente.</strong> Bancos, governo, mensageiros e outros serviços que recusam o Tor vão direto, às claras; o resto passa pela rede Tor.</li>
 <li><strong>Kill Switch.</strong> Se a rede Tor cair, o tráfego que depende dela fica bloqueado em vez de sair sem proteção.</li>
 </ul>
 <p>O Orbion usa o recurso de VPN do Android (VpnService) para encaminhar o tráfego dos aplicativos pela rede Tor.
 Saiba exatamente o que acontece com as suas informações:</p>
+<h2>Como assinar</h2>
+<p>Venda direta pela Fortaleza Digital Security: instale o Orbion, abra o aplicativo e siga a liberação ou a assinatura por Pix. O preço aparece antes do pagamento, e a liberação é feita depois que o pagamento é conferido. Sem cobrança automática.</p>
 <ul>
 <li><a href="privacidade.html">Política de Privacidade</a></li>
 <li><a href="termos.html">Termos de Uso</a></li>
@@ -152,13 +154,13 @@ def main() -> None:
     saida = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "orbion")
     saida.mkdir(parents=True, exist_ok=True)
     for nome, arquivo, descricao in [
-        ("privacidade", "privacidade.md", "Política de Privacidade do Orbion VPN: não coletamos seus dados."),
+        ("privacidade", "privacidade.md", "Política de Privacidade do Orbion VPN: sua navegação é só sua."),
         ("termos", "termos.md", "Termos de Uso do Orbion VPN."),
     ]:
         titulo, corpo = converter((LEGAL / arquivo).read_text(encoding="utf-8"))
         (saida / f"{nome}.html").write_text(pagina(f"{titulo} — Orbion VPN" if "Orbion" not in titulo else titulo, corpo, descricao), encoding="utf-8")
     (saida / "index.html").write_text(
-        pagina("Orbion VPN — Fortaleza Digital Security", INICIO, "Orbion VPN: privacidade pela rede Tor, sem coleta de dados."),
+        pagina("Orbion VPN — Fortaleza Digital Security", INICIO, "Orbion VPN: privacidade pela rede Tor, sem registrar sua navegação."),
         encoding="utf-8",
     )
     print(f"Páginas geradas em {saida.resolve()}")

@@ -1,16 +1,16 @@
 # Termos de Uso do Orbion VPN
 
-Versão 1 — em vigor desde 11 de outubro de 2026.
+Versão 2 — em vigor desde 29 de novembro de 2026.
 
 Estes termos são um contrato entre você e a Fortaleza Digital Security, de Goiatuba (GO), Brasil (e-mail: fortalezadigitalsecurity@gmail.com), desenvolvedora do Orbion VPN. Ao instalar ou usar o aplicativo, você concorda com eles e com a Política de Privacidade. Se não concordar, não use o aplicativo.
 
 ## 1. O que é o Orbion
 
-O Orbion é um aplicativo para Android que usa o recurso de VPN do próprio aparelho para encaminhar o tráfego de internet pela rede Tor, com rota inteligente (serviços que recusam o Tor vão direto), bloqueio de conexões quando a rede Tor cai (Kill Switch), bloqueio de rastreadores e contorno de bloqueios de rede. O Orbion não usa servidores próprios: a rede Tor é mantida por voluntários no mundo todo, e não pertence nem é controlada por nós.
+O Orbion é um aplicativo para Android que usa o recurso de VPN do próprio aparelho para encaminhar o tráfego de internet pela rede Tor, com rota inteligente (serviços que recusam o Tor vão direto), bloqueio de conexões quando a rede Tor cai (Kill Switch), bloqueio de rastreadores e contorno de bloqueios de rede. O tráfego de internet não passa por servidores nossos: a rede Tor é mantida por voluntários no mundo todo, e não pertence nem é controlada por nós.
 
 ## 2. Licença de uso
 
-Concedemos a você uma licença pessoal, não exclusiva, intransferível e revogável para instalar e usar o Orbion nos seus aparelhos, para uso próprio, de acordo com estes termos e com as regras da Google Play.
+Concedemos a você uma licença pessoal, não exclusiva, intransferível e revogável para instalar e usar o Orbion, para uso próprio, de acordo com estes termos. O Orbion é distribuído e vendido diretamente pela Fortaleza Digital Security, no site https://fortalezadigitalsecurity.com.br. Cada licença vale para um aparelho; para trocar de aparelho, fale com o suporte. Baixe o aplicativo somente pelos nossos canais oficiais.
 
 Você não pode: vender, alugar ou redistribuir o aplicativo; publicar versões modificadas com o nome ou a marca Orbion; nem tentar desativar as proteções do aplicativo para prejudicar outras pessoas.
 
@@ -38,16 +38,22 @@ Queremos que você saiba exatamente o que esperar:
 - Alguns sites e aplicativos recusam conexões do Tor ou funcionam de forma limitada por ele. Chamadas de voz e de vídeo costumam não funcionar pela rede Tor, e as notificações podem atrasar se os serviços do Google forem pela rede Tor.
 - A internet pelo Tor costuma ser mais lenta. Com a internet fraca ou oscilando, a conexão pode demorar.
 - Com o Kill Switch ligado, os aplicativos que dependem da rede Tor ficam sem internet enquanto ela não estiver funcionando. Isso é proposital: evita que o seu tráfego saia sem proteção sem você perceber.
-- O Android ou a fabricante do aparelho podem encerrar aplicativos em segundo plano. O Orbion tenta religar a proteção sozinho, mas isso depende de ajustes do aparelho que o app explica em Configurações.
+- O Android ou a fabricante do aparelho podem encerrar aplicativos em segundo plano. Isso inclui o botão de limpar os aplicativos recentes. Nesse intervalo o tráfego pode sair sem proteção, mesmo com o Kill Switch ligado. O Orbion tenta religar a proteção sozinho, mas isso depende de ajustes do aparelho que o app explica em Configurações.
 - O Orbion nunca esconde do Android ou de outros aplicativos que existe uma VPN ligada. Alguns serviços (por exemplo, certos bancos) podem recusar funcionar com qualquer VPN ligada, mesmo que o aplicativo deles esteja fora do túnel.
 
 ## 5. Suas escolhas
 
 Você pode mudar a rota de qualquer aplicativo ou site, desligar a rota inteligente, o Kill Switch e as demais proteções. As consequências das suas escolhas (por exemplo, um aplicativo que deixa de funcionar ao ser mandado pela rede Tor) são de sua responsabilidade; o aplicativo avisa antes, nos casos mais importantes, e sempre permite voltar ao automático.
 
-## 6. Preço, pagamento e reembolso
+## 6. Preço, pagamento, vencimento e reembolso
 
-Se o Orbion for vendido (por compra única ou assinatura), o preço é o informado na Google Play no momento da compra. O pagamento, a renovação e o cancelamento de assinaturas são feitos pela própria Google Play, nas configurações da sua conta. Os pedidos de reembolso seguem o Código de Defesa do Consumidor, inclusive o direito de arrependimento em até 7 dias da compra feita pela internet (art. 49), e as regras da Google Play.
+O preço e o período são os mostrados no aplicativo e na página de assinatura antes do pagamento. A assinatura é paga por Pix, pelo período que você escolher. Não há cobrança automática: para continuar usando, você faz um novo pagamento. A liberação ou renovação acontece depois que o pagamento é conferido por nós, e não na hora. Se houver teste grátis, o prazo é o mostrado no aplicativo.
+
+O aplicativo confere a licença no nosso servidor. Quando a licença vence ou é bloqueada, **a VPN é desligada e a sua internet passa a funcionar sem a proteção do Orbion**; o aplicativo avisa. Depois de pagar, abra o Orbion para a liberação chegar ao aparelho. Um bloqueio pode levar algumas horas para valer, e sem internet o aplicativo usa a última informação que recebeu.
+
+Você pode desistir da compra em até 7 dias, com devolução do valor pago (art. 49 do Código de Defesa do Consumidor). Peça pelo e-mail fortalezadigitalsecurity@gmail.com ou pelo WhatsApp de atendimento mostrado no aplicativo. Os demais direitos do Código de Defesa do Consumidor continuam valendo.
+
+O aplicativo é instalado fora de lojas: as atualizações são disponibilizadas por nós e instaladas por você.
 
 ## 7. Atualizações e disponibilidade
 

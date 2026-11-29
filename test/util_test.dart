@@ -122,7 +122,7 @@ void main() {
       expect(texto, contains('fortalezadigitalsecurity@gmail.com'), reason: caminho);
       expect(texto, contains('Versão $versaoDosTermos'), reason: caminho);
     }
-    expect(File('assets/legal/privacidade.md').readAsStringSync(), contains('Não coletamos seus dados'));
+    expect(File('assets/legal/privacidade.md').readAsStringSync(), contains('Não coletamos o que você faz na internet'));
   });
 
   test('Config lê os aceites (termos e aviso da VPN)', () {

@@ -93,7 +93,7 @@ const Set<String> servicosDoGoogle = {
 String? avisoAoMandarPeloTor(AppRota a) {
   if (servicosDoGoogle.contains(a.pacote)) {
     return 'Os serviços do Google entregam as notificações de quase todos os apps (WhatsApp, banco, e-mail...). '
-        'Pela rede Tor elas podem atrasar ou deixar de chegar, e a Play Store pode falhar ao baixar e atualizar apps.\n\n'
+        'Pela rede Tor elas podem atrasar ou deixar de chegar, e a loja de apps pode falhar ao baixar e atualizar apps.\n\n'
         'O recomendado é deixar por fora: o Google já sabe quem é você pela conta do celular, então o Tor esconde pouco aqui.';
   }
   if (a.categoriaId == 'mensageiros') {
@@ -142,7 +142,7 @@ String? normalizarDominio(String texto) {
 
 /// Versão dos Termos de Uso + Política de Privacidade. Mudou de forma
 /// importante? Suba o número: o app pede o aceite de novo.
-const int versaoDosTermos = 1;
+const int versaoDosTermos = 2;
 
 /// Versão do aviso "como o Orbion usa a VPN do Android" (o motor usa o mesmo
 /// número em Preferencias.VERSAO_AVISO_VPN).
