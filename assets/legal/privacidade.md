@@ -1,13 +1,13 @@
 # Política de Privacidade do Orbion VPN
 
-Versão 1 — em vigor desde 11 de outubro de 2026.
+Versão 2 — em vigor desde 29 de novembro de 2026.
 
 ## Resumo em poucas palavras
 
-- Não coletamos seus dados. O Orbion não tem cadastro, conta, anúncios, rastreadores nem ferramentas de estatística, e nós não temos servidores que recebam o seu tráfego de internet.
-- O que o aplicativo guarda (suas configurações e os registros de funcionamento) fica só no seu aparelho.
-- Nós só recebemos alguma informação se você mesmo tocar em "Enviar relatório" e escolher mandar o arquivo para nós.
-- Você pode apagar tudo a qualquer momento, limpando os dados do app ou desinstalando.
+- Não coletamos o que você faz na internet. O Orbion não tem anúncios, rastreadores nem ferramentas de estatística, e o seu tráfego não passa por servidores nossos.
+- Para vender e controlar a licença, guardamos alguns dados: código do aparelho, modelo, versão do app e, quando você pede a liberação ou paga, nome, WhatsApp e comprovante.
+- O relatório de suporte só chega até nós se você escolher enviar.
+- Você apaga o que está no aparelho limpando os dados do app ou desinstalando, e pode pedir por e-mail a exclusão do que está conosco.
 
 ## 1. Quem somos
 
@@ -53,9 +53,17 @@ Para funcionar, o Orbion se comunica com terceiros que não são controlados por
 - Pontes e Snowflake: se a sua rede bloquear o Tor, o Orbion pode usar pontes públicas (obfs4) ou o Snowflake, que usa voluntários e servidores públicos de conexão (como os de STUN) para atravessar o bloqueio. Eles veem o seu IP, como qualquer entrada da rede Tor.
 - DNS criptografado: para os sites que saem direto (rota inteligente), o nome do site é consultado por DNS criptografado na Cloudflare (1.1.1.1) ou no Google (8.8.8.8). Se a sua rede bloquear esses serviços, a consulta é feita pelo DNS da própria rede. Esses provedores recebem o nome do site e o IP do aparelho, conforme as políticas deles. Nada disso é feito para os sites que vão pela rede Tor: esses nomes são resolvidos dentro da própria rede Tor.
 - Destinos que vão direto: os aplicativos e sites que vão por fora do Tor se comunicam com o seu serviço normalmente e veem o seu IP real.
-- Google Play: o download, as atualizações e, se houver, os pagamentos são feitos pelo Google, conforme a política de privacidade do Google. Não recebemos os dados do seu cartão.
+- Servidor de licenças da Fortaleza Digital Security (hospedado na Cloudflare): o que está descrito abaixo.
 
-Nós não vendemos, não alugamos e não compartilhamos dados de usuários, porque não os recebemos.
+### Licença e pagamento
+
+- Conferência da licença: ao usar o app e de tempos em tempos, inclusive com a tela fechada, o Orbion envia o identificador do aplicativo, um código do aparelho (calculado a partir do identificador do Android, que não é enviado como está), o modelo do aparelho e a versão do app. Guardamos esses dados e a data do último contato junto da licença. A conversa é cifrada (HTTPS) e vai direto, fora da rede Tor, por isso o servidor recebe o seu IP.
+- Pedido de liberação, teste grátis ou assinatura: nome e WhatsApp (quando pedidos), o período e o valor.
+- Pagamento por Pix: o comprovante que você enviar na página de assinatura, que pode mostrar dados bancários seus. O pagamento é feito no seu banco; não recebemos senha nem dados de cartão.
+- Proteção contra abuso: o servidor conta os pedidos por endereço IP.
+- Download e site: o provedor de hospedagem recebe os dados técnicos normais de um acesso, como o IP.
+
+Usamos esses dados somente para liberar, renovar, bloquear e dar suporte à licença. Não vendemos nem alugamos dados e não os usamos para publicidade. Eles não incluem os sites que você visita.
 
 ## 5. Relatório para o suporte (opcional)
 
@@ -81,13 +89,13 @@ O Orbion não pede acesso a localização, contatos, câmera, microfone, arquivo
 
 ## 7. Bases legais (LGPD)
 
-A maior parte do funcionamento do Orbion acontece no seu próprio aparelho, sob o seu controle, para executar o serviço que você pediu ao ligar a VPN (art. 7º, V, da LGPD). Quando você escolhe nos enviar o relatório, tratamos esse conteúdo para prestar o suporte solicitado por você (art. 7º, V) e com base no seu consentimento, dado ao decidir enviá-lo (art. 7º, I).
+Os dados de licença e pagamento são tratados para cumprir o contrato com você (art. 7º, V, da LGPD) e obrigações legais (art. 7º, II); a proteção contra abuso se apoia no legítimo interesse (art. 7º, IX). A maior parte do funcionamento do Orbion acontece no seu próprio aparelho, sob o seu controle, para executar o serviço que você pediu ao ligar a VPN (art. 7º, V, da LGPD). Quando você escolhe nos enviar o relatório, tratamos esse conteúdo para prestar o suporte solicitado por você (art. 7º, V) e com base no seu consentimento, dado ao decidir enviá-lo (art. 7º, I).
 
 Por sua natureza, a rede Tor e os provedores de DNS citados ficam em vários países. As comunicações com eles acontecem por sua iniciativa, para que o serviço que você pediu funcione.
 
 ## 8. Seus direitos
 
-Você pode pedir, a qualquer momento, a confirmação de que tratamos dados seus, o acesso, a correção, a eliminação, a portabilidade, a informação sobre compartilhamento e a revogação do consentimento (art. 18 da LGPD), pelo e-mail fortalezadigitalsecurity@gmail.com. Como não guardamos dados dos usuários, na maior parte dos casos a resposta será que não temos dados seus; se você nos enviou um relatório, nós o apagaremos.
+Você pode pedir, a qualquer momento, a confirmação de que tratamos dados seus, o acesso, a correção, a eliminação, a portabilidade, a informação sobre compartilhamento e a revogação do consentimento (art. 18 da LGPD), pelo e-mail fortalezadigitalsecurity@gmail.com. Para localizar seus dados, podemos pedir o código do aparelho ou o WhatsApp usado na compra. Alguns registros podem ser mantidos quando a lei exigir. Sem os dados da licença, o app deixa de ser liberado.
 
 Para apagar o que está no aparelho: Configurações (Settings) do Android → Apps → Orbion VPN → Armazenamento (Storage) → Limpar dados (Clear data). Desinstalar o aplicativo também apaga tudo.
 
@@ -95,7 +103,7 @@ Você também pode apresentar reclamação à Autoridade Nacional de Proteção 
 
 ## 9. Segurança
 
-- O Orbion não tem servidores próprios no caminho do seu tráfego.
+- O seu tráfego de internet não passa por servidores nossos.
 - A parte que cuida da VPN roda em um processo separado do aplicativo, e a comunicação entre as partes do app é restrita ao próprio Orbion.
 - Os arquivos ficam na área privada do aplicativo, que outros aplicativos não acessam.
 - O relatório só é entregue ao aplicativo que você escolher, com permissão temporária do Android.
@@ -104,12 +112,13 @@ Nenhum sistema é totalmente imune a falhas. Se descobrirmos um problema de segu
 
 ## 10. Crianças e adolescentes
 
-O Orbion não é destinado a crianças e não coleta dados de ninguém, incluindo crianças e adolescentes. Menores de 18 anos só devem usar o aplicativo com o acompanhamento dos pais ou responsáveis.
+O Orbion não é destinado a crianças, e a compra deve ser feita por maiores de 18 anos. Menores de 18 anos só devem usar o aplicativo com o acompanhamento dos pais ou responsáveis.
 
 ## 11. Por quanto tempo as informações ficam guardadas
 
 - No aparelho: até você apagar os dados do aplicativo ou desinstalá-lo. O registro de decisões some quando a VPN é desligada; o diário e os registros técnicos têm tamanho limitado; os relatórios gerados são apagados em até 24 horas.
-- Conosco: somente os relatórios que você decidir enviar, por até 90 dias depois do atendimento.
+- Relatórios que você enviar: até 90 dias depois do atendimento.
+- Dados da licença, do pedido e comprovantes: enquanto forem necessários para a licença, o atendimento e as obrigações legais, ou até você pedir a exclusão, quando a lei permitir.
 
 ## 12. Mudanças nesta política
 

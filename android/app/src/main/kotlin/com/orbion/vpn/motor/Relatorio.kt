@@ -56,6 +56,14 @@ object Relatorio {
             .append("  •  Tor ").append(TorManager.versao(context)).append('\n')
         sb.append("Sem sites visitados, listas de sites ou bridges: só contagens.\n")
 
+        sb.secao("LICENÇA") {
+            val vence = prefs.licencaVence
+            linha("Situação no motor", if (prefs.licencaVencida) "vencida ou bloqueada" else "sem bloqueio")
+            linha("Vence em", if (vence > 1L) data(vence) else "sem data")
+            linha("Última consulta do motor", if (prefs.licencaConferida > 0L) data(prefs.licencaConferida) else "ainda não houve")
+            linha("Resultado", prefs.licencaResultado.ifEmpty { null })
+        }
+
         sb.secao("ESTADO") {
             linha("Estado", Painel.estado.name)
             linha("Mensagem", Painel.mensagem.ifEmpty { null })

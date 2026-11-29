@@ -169,6 +169,18 @@ class Preferencias(context: Context) {
         get() = sp.getLong("licenca_vence", 0L)
         set(v) = gravar("licenca_vence", v)
 
+    var licencaAparelho: String
+        get() = sp.getString("licenca_aparelho", "") ?: ""
+        set(v) = gravar("licenca_aparelho", v)
+
+    var licencaConferida: Long
+        get() = sp.getLong("licenca_conferida", 0L)
+        set(v) = gravar("licenca_conferida", v)
+
+    var licencaResultado: String
+        get() = sp.getString("licenca_resultado", "") ?: ""
+        set(v) = gravar("licenca_resultado", v)
+
     val licencaVencida: Boolean
         get() = licencaVence > 0L && horaSegura() >= licencaVence
 

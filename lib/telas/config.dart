@@ -863,8 +863,8 @@ class _TelaConfigState extends State<TelaConfig> {
         const LinhaInfo(
           icone: Icons.visibility_off,
           corDoIcone: Cores.verde,
-          titulo: 'Não coletamos seus dados',
-          subtitulo: 'Sem cadastro, anúncios ou rastreadores. Configurações e registros ficam só neste aparelho.',
+          titulo: 'Sua navegação é só sua',
+          subtitulo: 'Sem anúncios ou rastreadores. Seus registros ficam no aparelho; guardamos só o necessário para a licença.',
         ),
         Card(
           child: Column(

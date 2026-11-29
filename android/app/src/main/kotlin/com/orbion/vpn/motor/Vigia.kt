@@ -34,6 +34,7 @@ class Vigia : JobService() {
         Filas.avulso {
             try {
                 if (!sentinela) com.orbion.vpn.Arquivos.limparRelatoriosAntigos(applicationContext)
+                if (Preferencias(applicationContext).estavaLigada) LicencaNoMotor.conferir(applicationContext)
                 verificar(applicationContext)
             } finally {
                 jobFinished(params, false)

@@ -7,7 +7,7 @@ import 'motor.dart';
 import 'relogio.dart';
 
 /// Versão mostrada na Central, ao lado da licença deste aparelho.
-const versaoOrbion = '6.4.1';
+const versaoOrbion = '6.4.2';
 
 final licenca = ControleLicenca(
   const ConfiguracaoLicenca(
@@ -49,7 +49,7 @@ void ligarLicencaAoMotor() {
     if (v == null || v == _enviado) return;
     _enviado = v;
     try {
-      await Motor.informarLicenca(v);
+      await Motor.informarLicenca(v, licenca.codigoAparelho);
     } catch (_) {
       _enviado = null; // tenta de novo na próxima mudança
     }
@@ -65,5 +65,11 @@ void ligarLicencaAoMotor() {
   }
 
   Timer.periodic(const Duration(seconds: 20), (_) => conferir());
-  AppLifecycleListener(onResume: conferir);
+  // Ao voltar para o app, pergunta à Central e repassa de novo ao motor, que
+  // pode ter mudado o vencimento sozinho enquanto a tela estava parada.
+  AppLifecycleListener(onResume: () async {
+    await conferir();
+    _enviado = null;
+    await licenca.conferirAgora(silencioso: true);
+  });
 }

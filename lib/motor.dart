@@ -30,7 +30,8 @@ class Motor {
   static Future<void> desconectar() => _chamar('desligar');
   static Future<int?> horaSegura([int? servidor]) async =>
       (await _chamar<num>('hora', {'servidor': servidor}))?.toInt();
-  static Future<void> informarLicenca(int vence) => _chamar('licenca', {'vence': vence});
+  static Future<void> informarLicenca(int vence, String? aparelho) =>
+      _chamar('licenca', {'vence': vence, 'aparelho': aparelho});
   static Future<bool> reconectar() async => (await _chamar<bool>('reconectar')) ?? false;
   static Future<void> novaIdentidade() => _chamar('novaIdentidade');
   static Future<void> limparAvisos() => _chamar('limparAvisos');
