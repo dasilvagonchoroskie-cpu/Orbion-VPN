@@ -79,6 +79,7 @@ object Atendente {
             // A tela conferiu a licença na Central e informa o vencimento.
             val p = Preferencias(ctx)
             p.licencaVence = (args["vence"] as? Number)?.toLong() ?: 0L
+            (args["aparelho"] as? String)?.takeIf { it.isNotEmpty() }?.let { p.licencaAparelho = it }
             if (p.licencaVencida) OrbionVpnService.ativo?.pedirDesligar(OrbionVpnService.MSG_LICENCA, erro = OrbionVpnService.MSG_LICENCA)
             true
         }
