@@ -85,6 +85,8 @@ class OrbionVpnService : VpnService() {
         private const val MSG_TOR_CAIU =
             "A conexão com a rede Tor caiu (o processo do Tor foi encerrado). O tráfego que depende dela ficou bloqueado para não sair sem proteção."
         private const val MSG_TUNEL_PAROU = "O túnel parou de funcionar."
+        const val MSG_LICENCA =
+            "A assinatura do Orbion venceu e a VPN foi desligada. Abra o Orbion para renovar."
 
         /** Intervalos entre tentativas de reconexão do Kill Switch (segundos). */
         private val ESPERAS_RECONEXAO = longArrayOf(3, 10, 20, 40, 90, 180, 300)
@@ -394,6 +396,11 @@ class OrbionVpnService : VpnService() {
             pararServicoSeOcioso()
             return
         }
+        if (prefs.licencaVencida) {
+            alertar(MSG_LICENCA)
+            pedirDesligar(MSG_LICENCA, erro = MSG_LICENCA)
+            return
+        }
         prefs.estavaLigada = true
         usuarioPediuParar = false
         Vigia.agendar(this)
@@ -414,6 +421,11 @@ class OrbionVpnService : VpnService() {
     }
 
     private fun conectar(g: Int, modo: Modo, origem: String) {
+        if (Preferencias(this).licencaVencida) {
+            alertar(MSG_LICENCA)
+            pedirDesligar(MSG_LICENCA, erro = MSG_LICENCA)
+            return
+        }
         conectando = true
         val inicio = SystemClock.elapsedRealtime()
         try {
@@ -870,6 +882,11 @@ class OrbionVpnService : VpnService() {
     /** Tor e túnel estão de pé? (fila de controle) */
     private fun verificarSaude() {
         if (Painel.estado != Painel.Estado.CONECTADO || reconstruindo || usuarioPediuParar) return
+        if (Preferencias(this).licencaVencida) {
+            alertar(MSG_LICENCA)
+            pedirDesligar(MSG_LICENCA, erro = MSG_LICENCA)
+            return
+        }
         val problema = when {
             tor?.estaVivo() != true -> MSG_TOR_CAIU
             !TunelHev.rodando() -> MSG_TUNEL_PAROU
