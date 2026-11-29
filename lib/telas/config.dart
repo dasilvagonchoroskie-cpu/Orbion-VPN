@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:fortaleza_licenca/fortaleza_licenca.dart';
 
 import '../controlador.dart';
 import '../legal.dart';
+import '../licenca.dart';
 import '../motor.dart';
 import '../tema.dart';
 import '../util.dart';
@@ -109,6 +111,7 @@ class _TelaConfigState extends State<TelaConfig> {
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
           children: [
             const Text('CONFIGURAÇÕES', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 2)),
+            ..._secaoAssinatura(),
             ..._secaoDiagnostico(),
             ..._secaoRotaInteligente(cfg),
             ..._secaoCriptografia(cfg),
@@ -771,6 +774,46 @@ class _TelaConfigState extends State<TelaConfig> {
               'Por isso não existe escolha de servidor de DNS aqui: escolher um servidor externo seria justamente entregar a lista dos sites que você visita. '
               'Só os sites desviados pela rota inteligente são consultados fora do Tor, por DNS criptografado '
               '(se ele falhar, pelo DNS da própria rede — e apenas para esses sites, que já vão por fora).',
+        ),
+      ];
+
+  List<Widget> _secaoAssinatura() => [
+        ListenableBuilder(
+          listenable: licenca,
+          builder: (context, _) {
+            final vence = licenca.liberacao?.venceData?.toLocal();
+            if (vence == null || licenca.linkAssinatura == null) return const SizedBox.shrink();
+            String dois(int n) => n.toString().padLeft(2, '0');
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const TituloDeSecao('💳 ASSINATURA'),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text('Vale até ${dois(vence.day)}/${dois(vence.month)}/${vence.year}'),
+                        const SizedBox(height: 10),
+                        FilledButton.icon(
+                          onPressed: () => abrirAssinatura(licenca),
+                          icon: const Icon(Icons.pix),
+                          label: const Text('Renovar assinatura'),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: licenca.conferindo ? null : () => licenca.conferirAgora(silencioso: true),
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Já paguei — conferir agora'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ];
 
