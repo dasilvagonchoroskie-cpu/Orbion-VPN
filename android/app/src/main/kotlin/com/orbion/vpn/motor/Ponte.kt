@@ -74,6 +74,13 @@ object Atendente {
         "ping" -> true
         "status" -> status(ctx)
         "desligar" -> desligar(ctx)
+        "licenca" -> {
+            // A tela conferiu a licença na Central e informa o vencimento.
+            val p = Preferencias(ctx)
+            p.licencaVence = (args["vence"] as? Number)?.toLong() ?: 0L
+            if (p.licencaVencida) OrbionVpnService.ativo?.pedirDesligar(OrbionVpnService.MSG_LICENCA, erro = OrbionVpnService.MSG_LICENCA)
+            true
+        }
         "novaIdentidade" -> novaIdentidade()
         "limparAvisos" -> {
             Painel.avisoDeIdentidade = null
