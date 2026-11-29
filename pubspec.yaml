@@ -1,7 +1,7 @@
 name: orbion_vpn
 description: "Orbion VPN — rede Tor com Kill Switch, interface em Flutter."
 publish_to: 'none'
-version: 6.3.4+84
+version: 6.4.0+85
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
@@ -16,8 +16,8 @@ dependencies:
     git:
       url: https://github.com/dasilvagonchoroskie-cpu/fortaleza-central-licencas.git
       path: pacote/fortaleza_licenca
-      # licenca-v1 (commit fixo do pacote)
-      ref: 8d208fbadafd65a681bd81473a4b49619b041b4c
+      # licenca com assinatura mensal (commit fixo do pacote)
+      ref: c0fc0247b8f007b41b6c3b03dc33eea4a5a182a1
 
 dev_dependencies:
   flutter_test:
