@@ -147,7 +147,7 @@ jobs:
 
       - name: Compilar APKs (um por tipo de processador)
         run: |
-          NUMERO=$((60 + ${{ github.run_number }}))
+          NUMERO=86  # acima do Orbion publicado (85), para instalar por cima
           ALVOS="android-arm,android-arm64,android-x64"
           [ "${SO_ARM64:-0}" = "1" ] && ALVOS="android-arm64"
           set -o pipefail
