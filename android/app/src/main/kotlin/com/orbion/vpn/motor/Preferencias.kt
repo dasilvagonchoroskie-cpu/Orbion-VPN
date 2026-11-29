@@ -160,6 +160,14 @@ class Preferencias(context: Context) {
         get() = bool(ESTAVA_LIGADA, false)
         set(v) = gravar(ESTAVA_LIGADA, v)
 
+    /** Quando a licença vence, em milissegundos (0 = sem prazo ou ainda não informado). */
+    var licencaVence: Long
+        get() = sp.getLong("licenca_vence", 0L)
+        set(v) = gravar("licenca_vence", v)
+
+    val licencaVencida: Boolean
+        get() = licencaVence > 0L && System.currentTimeMillis() >= licencaVence
+
     /** Último fechamento do Android já anotado no diário. */
     var ultimoFechamentoVisto: Long
         get() = sp.getLong(ULTIMO_FECHAMENTO, 0L)
