@@ -66,6 +66,11 @@ jobs:
           fi
           sed 's/\x1b\[[0-9;]*m//g' teste.log | tr '\r' '\n' | grep -oE "[0-9]+ tests? passed|\+[0-9]+[^A-Za-z]*All tests passed!" | tail -1 | while IFS= read -r l; do echo "::notice title=flutter test::$l"; done || true
 
+      - name: Testes do relógio protegido
+        run: |
+          kotlinc android/app/src/main/kotlin/com/orbion/vpn/motor/HoraSegura.kt ferramentas/teste_hora/TesteHora.kt -include-runtime -d "$RUNNER_TEMP/hora.jar"
+          java -jar "$RUNNER_TEMP/hora.jar"
+
       - name: Motor — túnel (hev-socks5-tunnel) compilado do código-fonte
         run: scripts/compilar-hev.sh android/app/src/main/jniLibs
 
