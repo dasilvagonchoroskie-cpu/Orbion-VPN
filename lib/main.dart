@@ -4,29 +4,30 @@ import 'package:fortaleza_licenca/fortaleza_licenca.dart';
 
 import 'controlador.dart';
 import 'legal.dart';
+import 'licenca.dart';
+import 'relogio.dart';
 import 'tema.dart';
 import 'telas/apps.dart';
 import 'telas/config.dart';
 import 'telas/painel.dart';
 import 'telas/registros.dart';
 
-/// Versão mostrada na Central, ao lado da licença deste aparelho.
-const versaoOrbion = '6.3.4';
-
 /// Trava pela Central de Licenças. LIGADA por padrão: o Orbion é vendido só
 /// no site, então todo APK sai travado. Se um dia ele for para a Play Store
 /// (precisa de CNPJ), é só compilar com --dart-define=LICENCA_CENTRAL=false.
 const licencaCentral = bool.fromEnvironment('LICENCA_CENTRAL', defaultValue: true);
 
-final _licenca = ControleLicenca(const ConfiguracaoLicenca(
-  appId: 'orbion',
-  nomeApp: 'Orbion VPN',
-  versaoApp: versaoOrbion,
-));
-
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registrarLicencas();
+  if (licencaCentral) {
+    try {
+      await RelogioSeguro.atualizar();
+    } catch (_) {
+      // Motor sem resposta: abre mesmo assim.
+    }
+    ligarLicencaAoMotor();
+  }
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
@@ -47,7 +48,7 @@ class OrbionApp extends StatelessWidget {
         // No APK de venda direta, o Orbion só abre no aparelho liberado pela
         // Central de Licenças. Fora isso, o portão mostra "Pedir liberação".
         home: licencaCentral
-            ? PortaoLicenca(controle: _licenca, icone: Icons.shield, child: const Inicio())
+            ? PortaoLicenca(controle: licenca, icone: Icons.shield, child: const Inicio())
             : const Inicio(),
       );
 }

@@ -1,0 +1,271 @@
+# Temporario: APK assinado so para testar. NAO publica nada.
+name: APK de teste do relogio
+
+# A cada envio: monta o motor (Tor oficial + túnel compilado do código-fonte),
+# confere o código Flutter, roda os testes e gera os APKs assinados.
+on:
+  push:
+    branches: [relogio-seguro]
+
+env:
+  FLUTTER_VERSION: '3.47.5'
+  JAVA_VERSION: '17'
+  HEV_VERSION: '2.18.0'
+  # Licenças dos componentes de código aberto (Tor, túnel, Snowflake...):
+  # os scripts do motor copiam os textos para cá e o app mostra em
+  # Configurações → Sobre → Licenças de código aberto.
+  LICENCAS: assets/licencas
+
+jobs:
+  apk:
+    name: Motor, análise, testes e APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Ferramentas de conferência
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq file gnupg binutils >/dev/null
+
+      - name: Preparar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Baixar dependências
+        run: flutter pub get
+
+      - name: Análise estática (flutter analyze)
+        run: |
+          set -o pipefail
+          if ! flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee analise.log; then
+            grep -E "error -|error •" analise.log | head -40 | while IFS= read -r l; do echo "::error title=flutter analyze::$l"; done
+            exit 1
+          fi
+          # Avisos e sugestões não param a esteira, mas ficam visíveis no resumo.
+          grep -E "(warning|info) (-|•)" analise.log | head -30 | while IFS= read -r l; do echo "::warning title=flutter analyze::$l"; done || true
+          grep -E "issues? found|No issues found" analise.log | tail -1 | while IFS= read -r l; do echo "::notice title=flutter analyze::$l"; done || true
+
+      - name: Testes (flutter test)
+        run: |
+          set -o pipefail
+          if ! flutter test 2>&1 | tee teste.log; then
+            grep -E "FAILED|Expected:|Actual:|Error:|error:" teste.log | head -40 | while IFS= read -r l; do echo "::error title=flutter test::$l"; done
+            exit 1
+          fi
+          sed 's/\x1b\[[0-9;]*m//g' teste.log | tr '\r' '\n' | grep -oE "[0-9]+ tests? passed|\+[0-9]+[^A-Za-z]*All tests passed!" | tail -1 | while IFS= read -r l; do echo "::notice title=flutter test::$l"; done || true
+
+      - name: Testes do relógio protegido
+        run: |
+          kotlinc android/app/src/main/kotlin/com/orbion/vpn/motor/HoraSegura.kt ferramentas/teste_hora/TesteHora.kt -include-runtime -d "$RUNNER_TEMP/hora.jar"
+          java -jar "$RUNNER_TEMP/hora.jar"
+
+      - name: Motor — túnel (hev-socks5-tunnel) compilado do código-fonte
+        run: scripts/compilar-hev.sh android/app/src/main/jniLibs
+
+      - name: Motor — Tor, obfs4 e Snowflake do pacote oficial do Tor Project
+        run: |
+          if ! scripts/baixar-motor-tor.sh android/app/src/main/jniLibs android/app/src/main/assets; then
+            echo "::warning::Download do pacote oficial falhou. Usando os binários de reserva (arm64, sem Snowflake)."
+            mkdir -p android/app/src/main/jniLibs/arm64-v8a
+            install -m 0755 nativo/reserva/arm64-v8a/libtor.so android/app/src/main/jniLibs/arm64-v8a/
+            install -m 0755 nativo/reserva/arm64-v8a/libobfs4proxy.so android/app/src/main/jniLibs/arm64-v8a/
+            # Sem Tor para as outras arquiteturas, não há como gerar APK delas.
+            rm -rf android/app/src/main/jniLibs/armeabi-v7a android/app/src/main/jniLibs/x86_64
+            echo "SO_ARM64=1" >> "$GITHUB_ENV"
+          fi
+          echo "Motor montado:"; find android/app/src/main/jniLibs -type f -exec ls -la {} \;
+          [ -f android/app/src/main/assets/bridges_embutidas.json ] && \
+            echo "::notice title=bridges::$(python3 -c "import json;d=json.load(open('android/app/src/main/assets/bridges_embutidas.json'));print(d['origem'],len(d['snowflake']),'snowflake',len(d['obfs4']),'obfs4')")" || true
+
+      - name: Preparar Go (para o Snowflake)
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+
+      - name: Motor — Snowflake compilado do código-fonte
+        continue-on-error: true
+        run: |
+          if ! scripts/compilar-snowflake.sh android/app/src/main/jniLibs > snowflake.log 2>&1; then
+            cat snowflake.log
+            tail -8 snowflake.log | while IFS= read -r l; do echo "::warning title=snowflake::$l"; done
+            echo "::warning::Snowflake não compilou; o app sai sem esse degrau do contorno."
+            find android/app/src/main/jniLibs -name libsnowflake.so -delete
+          else
+            cat snowflake.log
+          fi
+
+      - name: Conferir as licenças de código aberto
+        run: |
+          ls -la "$LICENCAS"
+          faltam=""
+          for obrigatoria in tor.txt hev-socks5-tunnel.txt; do
+            [ -s "$LICENCAS/$obrigatoria" ] || faltam="$faltam $obrigatoria"
+          done
+          if [ -n "$faltam" ]; then
+            if [ "${SO_ARM64:-0}" = "1" ]; then
+              echo "::warning title=licenças::faltam$faltam (motor de reserva, sem o pacote oficial)"
+            else
+              echo "::error title=licenças::faltam$faltam (o app precisa mostrar a licença dos componentes)"
+              exit 1
+            fi
+          fi
+          echo "::notice title=licenças::$(cd "$LICENCAS" && ls *.txt | grep -v LEIA-ME | tr '\n' ' ')"
+
+      - name: Resumo do motor
+        run: |
+          for d in android/app/src/main/jniLibs/*/; do
+            abi="$(basename "$d")"
+            itens="$(for f in "$d"*.so; do printf '%s(%s) ' "$(basename "$f" .so | sed 's/^lib//')" "$(file -b "$f" | grep -oE 'executable|shared object' | head -1)"; done)"
+            echo "::notice title=motor $abi::$itens"
+          done
+
+      - name: Chave de assinatura do Orbion
+        env:
+          CHAVE: ${{ secrets.ORBION_KEYSTORE_BASE64 }}
+          SENHA: ${{ secrets.ORBION_KEYSTORE_SENHA }}
+        run: |
+          if [ -z "$CHAVE" ] || [ -z "$SENHA" ]; then
+            # Sem os segredos, a esteira gera o APK com chave de depuração e
+            # publica só para uso interno. A assinatura oficial do Orbion é
+            # aplicada depois, fora da esteira, com a chave guardada pelo dono.
+            echo "::notice::Sem chave de produção na esteira: APK sai para assinatura posterior."
+            echo "ASSINATURA=interna" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "$CHAVE" | base64 -d > "$RUNNER_TEMP/orbion.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/orbion.jks" "$SENHA" "orbion" "$SENHA" > android/key.properties
+          echo "ASSINATURA=producao" >> "$GITHUB_ENV"
+
+      - name: Compilar APKs (um por tipo de processador)
+        run: |
+          NUMERO=86  # acima do Orbion publicado (85)
+          ALVOS="android-arm,android-arm64,android-x64"
+          [ "${SO_ARM64:-0}" = "1" ] && ALVOS="android-arm64"
+          set -o pipefail
+          if ! flutter build apk --release --split-per-abi --target-platform "$ALVOS" --build-number=$NUMERO 2>&1 | tee build.log; then
+            grep -E "^e: |error:|What went wrong|FAILURE|Exception" -A3 build.log | head -60 | while IFS= read -r l; do echo "::error title=flutter build::$l"; done
+            exit 1
+          fi
+          VERSAO="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)"
+          echo "VERSAO=$VERSAO" >> "$GITHUB_ENV"
+          mkdir -p saida
+          for f in build/app/outputs/flutter-apk/app-*-release.apk; do
+            abi="$(basename "$f" | sed -E 's/app-(.*)-release.apk/\1/')"
+            cp "$f" "saida/Orbion-VPN-v${VERSAO}-${abi}.apk"
+          done
+          ls -la saida
+          # A trava da Central de Licenças já vem LIGADA por padrão (o Orbion é
+          # vendido só no site), então os APKs acima já saem travados. Não há
+          # mais um arquivo "venda-direta" à parte.
+
+      - name: Conferir o conteúdo e a assinatura dos APKs
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for apk in saida/*.apk; do
+            unzip -l "$apk" > lista.txt
+            for obrigatorio in libtor.so libhev-socks5-tunnel.so libobfs4proxy.so libflutter.so libapp.so; do
+              if ! grep -q "/$obrigatorio" lista.txt; then echo "::error::$apk sem $obrigatorio"; exit 1; fi
+            done
+            libs="$(grep -oE 'lib/[^/]+/[^ ]+\.so' lista.txt | sed 's#lib/[^/]*/##' | tr '\n' ' ')"
+            echo "::notice title=$(basename "$apk")::$libs"
+            "$APKSIGNER" verify "$apk"
+          done
+          sha256sum saida/*.apk > saida/SHA256SUMS.txt
+          cat saida/SHA256SUMS.txt
+
+      - name: Conferir que é a chave do Orbion (senão não publica)
+        if: env.ASSINATURA == 'producao'
+        run: |
+          # A trava da Central prende a licença à assinatura do APK: todo
+          # Orbion tem que sair com ESTA chave, senão o cliente perderia a
+          # liberação ao atualizar.
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          ESPERADA="173bb0bab88850475b71d0b8d3745233689acddd5598af3338219f24744cd663"
+          for apk in saida/*.apk; do
+            dig=$("$APKSIGNER" verify --print-certs "$apk" | grep -i "SHA-256 digest" | head -1 | grep -oiE "[0-9a-f]{64}" | tr 'A-F' 'a-f')
+            if [ "$dig" != "$ESPERADA" ]; then
+              echo "::error title=chave::$apk NAO esta com a chave do Orbion (veio $dig)"; exit 1
+            fi
+          done
+          echo "::notice title=chave::Todos assinados com a chave do Orbion (173bb0ba...)"
+
+      - name: Produção nunca sai com o motor de reserva
+        if: env.ASSINATURA == 'producao' && env.SO_ARM64 == '1'
+        run: |
+          # O motor de reserva é um Tor mais antigo, guardado só para a esteira
+          # não parar se o site do Tor Project cair. Para cliente, não serve.
+          echo "::error title=motor::O pacote oficial do Tor não baixou: APK de produção não sai com o Tor de reserva (mais antigo)."
+          exit 1
+
+      - name: Conferir o manifesto (processo da VPN e regras da Play Store)
+        run: |
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          apk=$(ls saida/*arm64-v8a*.apk 2>/dev/null | head -1)
+          [ -z "$apk" ] && apk=$(ls saida/*.apk | head -1)
+          "$AAPT2" dump xmltree --file AndroidManifest.xml "$apk" > manifesto.txt
+          if grep -q "QUERY_ALL_PACKAGES" manifesto.txt; then echo "::error::QUERY_ALL_PACKAGES voltou ao manifesto (a Play Store recusa para VPN)"; exit 1; fi
+          python3 - <<'PY'
+          import sys
+          blocos, atual = [], []
+          for linha in open("manifesto.txt", encoding="utf-8", errors="replace"):
+              if linha.strip().startswith("E: "):
+                  if atual:
+                      blocos.append("".join(atual))
+                  atual = [linha]
+              else:
+                  atual.append(linha)
+          if atual:
+              blocos.append("".join(atual))
+          fora = []
+          for comp in ["OrbionVpnService", "Ponte", "Vigia", "BootReceiver"]:
+              achados = [b for b in blocos if f'motor.{comp}"' in b]
+              if not achados or ":vpn" not in achados[0]:
+                  fora.append(comp)
+          if fora:
+              print("::error::Fora do processo :vpn: " + ", ".join(fora))
+              sys.exit(1)
+          PY
+          echo "::notice title=manifesto::VPN, ponte, vigia e boot no processo :vpn; sem QUERY_ALL_PACKAGES"
+
+      - name: Conferir páginas de 16 KB (exigência da Play Store)
+        run: |
+          problemas=""
+          for apk in saida/*.apk; do
+            d=$(mktemp -d); unzip -q -o "$apk" 'lib/*' -d "$d" || true
+            # A exigência vale para os processadores de 64 bits (arm64 e x86_64).
+            for so in "$d"/lib/arm64-v8a/*.so "$d"/lib/x86_64/*.so; do
+              [ -f "$so" ] || continue
+              for alinhamento in $(readelf -lW "$so" 2>/dev/null | awk '/LOAD/ {print $NF}'); do
+                if [ $((alinhamento)) -lt 16384 ]; then
+                  problemas="$problemas $(basename "$apk"):$(basename "$so")=$alinhamento"
+                  break
+                fi
+              done
+            done
+            rm -rf "$d"
+          done
+          if [ -n "$problemas" ]; then
+            echo "::warning title=16 KB::Bibliotecas sem alinhamento de 16 KB:$problemas"
+          else
+            echo "::notice title=16 KB::Todas as bibliotecas nativas estão alinhadas em 16 KB"
+          fi
+
+      - name: Publicar os APKs (artefato)
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbion-vpn-apk
+          path: saida/

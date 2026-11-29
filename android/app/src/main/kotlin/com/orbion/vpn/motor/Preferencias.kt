@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
+import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
 
 /**
@@ -18,6 +20,8 @@ import android.util.Log
  * minuto, é uma das causas conhecidas de "O app não está respondendo".
  */
 class Preferencias(context: Context) {
+
+    private val contexto: Context = context.applicationContext
 
     private val sp: SharedPreferences =
         context.applicationContext.getSharedPreferences(ARQUIVO, Context.MODE_PRIVATE)
@@ -160,6 +164,39 @@ class Preferencias(context: Context) {
         get() = bool(ESTAVA_LIGADA, false)
         set(v) = gravar(ESTAVA_LIGADA, v)
 
+    /** Quando a licença vence, em milissegundos (0 = sem prazo ou ainda não informado). */
+    var licencaVence: Long
+        get() = sp.getLong("licenca_vence", 0L)
+        set(v) = gravar("licenca_vence", v)
+
+    val licencaVencida: Boolean
+        get() = licencaVence > 0L && horaSegura() >= licencaVence
+
+    /**
+     * Hora protegida (ver HoraSegura). [servidor] é a hora que acabou de
+     * chegar do servidor de licenças. Grava no máximo uma vez por minuto.
+     */
+    fun horaSegura(servidor: Long? = null): Long = synchronized(TRAVA_DA_HORA) {
+        val cronometro = SystemClock.elapsedRealtime()
+        val boot = Settings.Global.getInt(contexto.contentResolver, Settings.Global.BOOT_COUNT, 0)
+        val guardada = if (!sp.contains("hora_ref")) null else HoraSegura.Marca(
+            sp.getLong("hora_ref", 0L), sp.getLong("hora_cronometro", 0L),
+            sp.getInt("hora_boot", 0), sp.getBoolean("hora_do_servidor", false),
+        )
+        val nova = if (servidor != null && servidor > 0L) {
+            HoraSegura.doServidor(servidor, cronometro, boot)
+        } else {
+            HoraSegura.avancar(guardada, System.currentTimeMillis(), cronometro, boot)
+        }
+        if (servidor != null || guardada == null || nova.boot != guardada.boot ||
+            nova.cronometro < guardada.cronometro || nova.hora - guardada.hora >= 60_000L
+        ) {
+            sp.edit().putLong("hora_ref", nova.hora).putLong("hora_cronometro", nova.cronometro)
+                .putInt("hora_boot", nova.boot).putBoolean("hora_do_servidor", nova.doServidor).apply()
+        }
+        nova.hora
+    }
+
     /** Último fechamento do Android já anotado no diário. */
     var ultimoFechamentoVisto: Long
         get() = sp.getLong(ULTIMO_FECHAMENTO, 0L)
@@ -292,6 +329,8 @@ class Preferencias(context: Context) {
     }
 
     companion object {
+        private val TRAVA_DA_HORA = Any()
+
         private const val TAG = "OrbionPreferencias"
         @Volatile private var avisouProcesso = false
 
