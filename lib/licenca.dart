@@ -65,5 +65,11 @@ void ligarLicencaAoMotor() {
   }
 
   Timer.periodic(const Duration(seconds: 20), (_) => conferir());
-  AppLifecycleListener(onResume: conferir);
+  // Ao voltar para o app, pergunta à Central e repassa de novo ao motor, que
+  // pode ter mudado o vencimento sozinho enquanto a tela estava parada.
+  AppLifecycleListener(onResume: () async {
+    await conferir();
+    _enviado = null;
+    await licenca.conferirAgora(silencioso: true);
+  });
 }
