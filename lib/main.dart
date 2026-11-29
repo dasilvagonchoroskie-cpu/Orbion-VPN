@@ -5,6 +5,7 @@ import 'package:fortaleza_licenca/fortaleza_licenca.dart';
 import 'controlador.dart';
 import 'legal.dart';
 import 'licenca.dart';
+import 'relogio.dart';
 import 'tema.dart';
 import 'telas/apps.dart';
 import 'telas/config.dart';
@@ -16,10 +17,17 @@ import 'telas/registros.dart';
 /// (precisa de CNPJ), é só compilar com --dart-define=LICENCA_CENTRAL=false.
 const licencaCentral = bool.fromEnvironment('LICENCA_CENTRAL', defaultValue: true);
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registrarLicencas();
-  if (licencaCentral) ligarLicencaAoMotor();
+  if (licencaCentral) {
+    try {
+      await RelogioSeguro.atualizar();
+    } catch (_) {
+      // Motor sem resposta: abre mesmo assim.
+    }
+    ligarLicencaAoMotor();
+  }
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
